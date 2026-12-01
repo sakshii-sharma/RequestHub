@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using RequestHub.Infrastructure.Persistence;
 using RequestHub.Application.Categories;
 using RequestHub.Infrastructure.Categories;
+using RequestHub.Api.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 
 var app = builder.Build();
 
+app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 // Phase 2: the path of one HTTP request. Run() starts the app and waits for requests.
 // Configure the HTTP request pipeline.
