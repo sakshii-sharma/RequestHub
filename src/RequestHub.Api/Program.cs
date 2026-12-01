@@ -22,6 +22,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 var app = builder.Build();
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 // Phase 2: the path of one HTTP request. Run() starts the app and waits for requests.
 // Configure the HTTP request pipeline.
