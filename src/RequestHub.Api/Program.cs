@@ -3,6 +3,8 @@ using RequestHub.Infrastructure.Persistence;
 using RequestHub.Application.Categories;
 using RequestHub.Infrastructure.Categories;
 using RequestHub.Api.Middleware;
+using RequestHub.Application.Auth;
+using RequestHub.Infrastructure.Auth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +19,7 @@ builder.Services.AddOpenApi();
 builder.Services.AddSwaggerGen();
 builder.Services.AddDbContext<AppDbContext>( options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))  );
 builder.Services.AddScoped<ICategoryService, CategoryService>();
+builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
 
 var app = builder.Build();
