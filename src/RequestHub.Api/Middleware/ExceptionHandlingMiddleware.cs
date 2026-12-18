@@ -1,5 +1,5 @@
-﻿using System.Net;
-using System.Text.Json;
+﻿using RequestHub.Api.Models;
+using System.Net;
 
 namespace RequestHub.Api.Middleware;
 
@@ -41,14 +41,6 @@ public class ExceptionHandlingMiddleware
         }
 
         context.Response.StatusCode = (int)status;
-        context.Response.ContentType = "application/json";
-
-        var body = new
-        {
-            title,
-            status = (int)status
-        };
-
-        await context.Response.WriteAsync(JsonSerializer.Serialize(body));
+        await context.Response.WriteAsJsonAsync(ApiResponse.Fail((int)status, title));
     }
 }

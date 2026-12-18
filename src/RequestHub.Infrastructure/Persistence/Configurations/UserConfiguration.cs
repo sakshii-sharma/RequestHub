@@ -28,8 +28,9 @@ namespace RequestHub.Infrastructure.Persistence.Configurations
             // Email is unique so two accounts cannot share it.
             builder.HasMany(u => u.Roles)
                    .WithMany(r => r.Users)
-                   .UsingEntity(join => join.ToTable("UserRoles").HasData(new { RolesId = 4, UsersId = 1 }));
+                   .UsingEntity(join => join.ToTable("UserRoles"));
 
+            /*
             // seed data for users
             builder.HasData(
                 new User
@@ -48,7 +49,7 @@ namespace RequestHub.Infrastructure.Persistence.Configurations
                     RefreshTokens = null!
                 }
             );
-
+            */
 
         }
     }

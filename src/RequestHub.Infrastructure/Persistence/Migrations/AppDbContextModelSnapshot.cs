@@ -641,20 +641,6 @@ namespace RequestHub.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("Users", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            CreatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc),
-                            DepartmentId = 1,
-                            Email = "admin@requesthub.local",
-                            FailedLoginCount = 0,
-                            FullName = "System Admin",
-                            IsActive = true,
-                            PasswordHash = "temporary-hash-replaced-on-day-2",
-                            UpdatedAt = new DateTime(2026, 11, 27, 0, 0, 0, 0, DateTimeKind.Utc)
-                        });
                 });
 
             modelBuilder.Entity("RoleUser", b =>
@@ -670,13 +656,6 @@ namespace RequestHub.Infrastructure.Persistence.Migrations
                     b.HasIndex("UsersId");
 
                     b.ToTable("UserRoles", (string)null);
-
-                    b.HasData(
-                        new
-                        {
-                            RolesId = 4,
-                            UsersId = 1
-                        });
                 });
 
             modelBuilder.Entity("RequestHub.Domain.Entities.Attachment", b =>
