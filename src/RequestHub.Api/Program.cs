@@ -1,4 +1,8 @@
+using System.Text;                                          
+using Microsoft.AspNetCore.Authentication.JwtBearer;        
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;                       
+using Microsoft.OpenApi;
 using RequestHub.Infrastructure.Persistence;
 using RequestHub.Application.Categories;
 using RequestHub.Infrastructure.Categories;
@@ -18,13 +22,56 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers(options => options.Filters.Add<ApiResponseFilter>());
 builder.Services.AddOpenApi();
-builder.Services.AddSwaggerGen();
-builder.Services.AddDbContext<AppDbContext>( options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"))  );
+
+builder.Services.AddSwaggerGen(options =>                                   
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme       
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        Description = "Paste only the token, without the word Bearer."
+    });
+
+    options.AddSecurityRequirement(document => new OpenApiSecurityRequirement   
+    {
+        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+    });
+});
+
+builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
+// add JWT settings and token service
+// Configure<JwtSettings> is what binds the "Jwt" section, including the secret from user secrets, to the class (Options Pattern).
+builder.Services.Configure<JwtSettings>(builder.Configuration.GetSection(JwtSettings.SectionName));
+// registered as singleton because it holds only settings and no per-request state
+builder.Services.AddSingleton<ITokenService, TokenService>();
+
+var jwt = builder.Configuration.GetSection(JwtSettings.SectionName).Get<JwtSettings>()!;
+
+builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.MapInboundClaims = false;
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwt.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwt.Audience,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.SecretKey)),
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 var app = builder.Build();
 
@@ -55,7 +102,8 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-app.UseAuthorization();
+app.UseAuthentication();    
+app.UseAuthorization();  
 app.MapControllers();
 
 // Phase 3: the app is listening. The request path is handled by the controller.

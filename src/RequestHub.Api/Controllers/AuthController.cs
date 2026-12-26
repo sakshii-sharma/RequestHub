@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using RequestHub.Application.Auth;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using RequestHub.Api.Models;
+using RequestHub.Application.Auth;
 
 namespace RequestHub.Api.Controllers
 {
@@ -48,5 +49,10 @@ namespace RequestHub.Api.Controllers
                 ApiResponse.Fail( StatusCodes.Status429TooManyRequests, $"Account is temporarily locked. Try again in {minutes} minute(s)." )
             );
         }
+
+        // a test endpoint to verify that the JWT authentication is working correctly
+        [Authorize]
+        [HttpGet("me")]
+        public IActionResult Me() => Ok(User.Claims.Select(c => new { c.Type, c.Value }));
     }
 }

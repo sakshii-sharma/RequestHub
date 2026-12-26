@@ -5,6 +5,7 @@ using RequestHub.Domain.Enums;
 using RequestHub.Infrastructure.Auth;
 using RequestHub.Infrastructure.Persistence;
 
+
 namespace RequestHub.UnitTests.Auth;
 
 public class AuthServiceTests
@@ -90,6 +91,18 @@ public class AuthServiceTests
         Assert.Equal(0, user.FailedLoginCount);
     }
 
+    
+    [Fact]
+    public async Task Login_WrongPassword_DoesNotReturnToken()
+    {
+        await SeedUserAsync();
+
+        var result = await LoginAsync("wrong-password");
+
+        Assert.Equal(LoginStatus.InvalidCredentials, result.Status);
+        Assert.Null(result.Response);
+    }
+
     [Fact]
     public async Task Login_ExpiredLockWithCorrectPassword_Succeeds()
     {
@@ -112,6 +125,7 @@ public class AuthServiceTests
         Assert.NotNull(result.Response);
         Assert.Equal(Email, result.Response.Email);
         Assert.Contains("Admin", result.Response.Roles);
+        Assert.Equal("fake-token", result.Response.AccessToken);
         Assert.Equal(0, user.FailedLoginCount);
         Assert.Null(user.LockoutEnd);
     }
@@ -156,7 +170,7 @@ public class AuthServiceTests
     private async Task<LoginResult> LoginAsync(string password, string email = Email)
     {
         await using var db = NewContext();
-        var service = new AuthService(db, new FakePasswordHasher());
+        var service = new AuthService(db, new FakePasswordHasher(), new FakeTokenService());
 
         return await service.LoginAsync(
             new LoginRequest { Email = email, Password = password },
@@ -175,5 +189,11 @@ public class AuthServiceTests
     {
         public string Hash(string inputPassword) => "hashed:" + inputPassword;
         public bool Verify(string inputPassword, string hashedPassword) => hashedPassword == "hashed:" + inputPassword;
+    }
+
+    // tests login rules, not JWT creation, so a fixed string is enough
+    private sealed class FakeTokenService : ITokenService
+    {
+        public string CreateAccessToken(User user, IReadOnlyCollection<string> roles) => "fake-token";
     }
 }
