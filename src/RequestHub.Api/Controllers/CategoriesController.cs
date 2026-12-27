@@ -1,10 +1,13 @@
-﻿using Microsoft.AspNetCore.Http;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using RequestHub.Application.Categories;
+using RequestHub.Domain.Enums;
 
 namespace RequestHub.Api.Controllers
 {
+    [Authorize]
     [Route("api/[controller]")]
     [ApiController]
     public class CategoriesController : ControllerBase
@@ -38,6 +41,7 @@ namespace RequestHub.Api.Controllers
         }
 
 
+        [Authorize(Roles = nameof(AppRole.Admin))]
         [HttpPost]
         public async Task<ActionResult<CategoryResponse>> Create(CreateCategoryRequest request, CancellationToken cancellationToken)
         {
@@ -46,6 +50,7 @@ namespace RequestHub.Api.Controllers
         }
 
 
+        [Authorize(Roles = nameof(AppRole.Admin))]
         [HttpPut("{id:int}")]
         public async Task<ActionResult<CategoryResponse>> Update(int id, UpdateCategoryRequest request, CancellationToken cancellationToken)
         {
@@ -60,6 +65,7 @@ namespace RequestHub.Api.Controllers
         }
 
 
+        [Authorize(Roles = nameof(AppRole.Admin))]
         [HttpDelete("{id:int}")]
         public async Task<IActionResult> Delete(int id, CancellationToken cancellationToken)
         {

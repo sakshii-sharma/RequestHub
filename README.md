@@ -7,9 +7,9 @@ requests, which are routed, approved and tracked. Built to practise a full .NET 
 
 - ASP.NET Core Web API on .NET 10
 - Entity Framework Core 10 with SQL Server
-- JWT bearer authentication (access tokens)
+- JWT bearer authentication with refresh tokens, role-based authorization
 - xUnit for unit tests
-- Planned: refresh tokens, role-based authorization, Angular front end
+- Planned: Angular front end
 
 ## Architecture
 
@@ -40,14 +40,18 @@ cross-origin redirect from Swagger.
 2. Copy the `accessToken` from the response.
 3. Click **Authorize**, paste the token (without the word `Bearer`) and confirm.
 4. Call `GET /api/auth/me`. With a valid token it returns your claims; without one it returns 401.
+5. When the access token expires, call `POST /api/auth/refresh` with the `refreshToken` to get a new pair.
+6. Call `POST /api/auth/logout` with the `refreshToken` to end the session.
 
-## Authentication
+## Authentication and authorization
 
 - Login with email and password. Passwords are stored as BCrypt hashes.
 - **Lockout:** 5 failed attempts lock the account for 15 minutes.
-- **JWT access token:** signed with HS256, valid for 15 minutes, carries user id, email and role.
+- **Access token:** JWT signed with HS256, valid for 15 minutes, carries user id, email and role.
   The signing key comes from configuration (user secrets locally), not from source control.
-- Every request with a bearer token is validated for signature, issuer, audience and expiry.
+- **Refresh token:** random value, valid for 7 days, stored only as a SHA-256 hash.
+  Each refresh rotates the token. Presenting an already rotated token revokes all of the user's active refresh tokens.
+- **Roles:** reading categories needs a logged-in user; creating, updating and deleting needs the Admin role.
 - Authentication and authorization failures return 401 or 403 in the standard response envelope.
 
 ## Running tests
@@ -61,15 +65,13 @@ The HTTP status code is always the real status.
 
 ## Features so far
 
-- Login with lockout (see `docs/use-cases.md`)
-- JWT access token and protected endpoint (`GET /api/auth/me`)
-- Categories API
-- Unit tests for the lockout rules and for token creation
+- Login with lockout, JWT access tokens, refresh token rotation and logout (see `docs/use-cases.md`)
+- Role-based access on the Categories API
+- Unit tests for lockout, token creation, refresh and logout
 
 ## Planned
 
-- Refresh tokens
-- Role-based authorization on the Categories API
+- Input validation on request models
 - Angular front end
 
 ## Documentation
