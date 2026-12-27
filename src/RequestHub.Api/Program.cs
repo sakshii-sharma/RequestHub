@@ -1,15 +1,16 @@
-using System.Text;                                          
 using Microsoft.AspNetCore.Authentication.JwtBearer;        
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;                       
 using Microsoft.OpenApi;
-using RequestHub.Infrastructure.Persistence;
-using RequestHub.Application.Categories;
-using RequestHub.Infrastructure.Categories;
+using RequestHub.Api.Filters;
 using RequestHub.Api.Middleware;
 using RequestHub.Application.Auth;
+using RequestHub.Application.Categories;
 using RequestHub.Infrastructure.Auth;
-using RequestHub.Api.Filters;
+using RequestHub.Infrastructure.Categories;
+using RequestHub.Infrastructure.Persistence;
+using System.Text;                                          
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -44,6 +45,7 @@ builder.Services.AddScoped<ICategoryService, CategoryService>();
 builder.Services.AddSingleton<IPasswordHasher, PasswordHasher>();
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddSingleton<IAuthorizationMiddlewareResultHandler, ApiAuthorizationResultHandler>();
 
 // add JWT settings and token service
 // Configure<JwtSettings> is what binds the "Jwt" section, including the secret from user secrets, to the class (Options Pattern).
