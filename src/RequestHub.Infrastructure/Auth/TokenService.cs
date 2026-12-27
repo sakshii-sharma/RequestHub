@@ -1,10 +1,11 @@
-﻿using System.Security.Claims;
-using System.Text;
-using Microsoft.Extensions.Options;
+﻿using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using RequestHub.Application.Auth;
 using RequestHub.Domain.Entities;
+using System.Security.Claims;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace RequestHub.Infrastructure.Auth
 {
@@ -55,6 +56,23 @@ namespace RequestHub.Infrastructure.Auth
             };
 
             return new JsonWebTokenHandler().CreateToken(descriptor);
+        }
+
+
+        // long random string. It is not a JWT and carries no information.
+        public RefreshTokenData CreateRefreshToken(DateTime now)
+        {
+            var token = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+
+            return new RefreshTokenData(token, HashToken(token), now.AddDays(_settings.RefreshTokenDays));
+        }
+
+
+        // SHA-256, because the token is already long random data and needs to look it up by its hash
+        public string HashToken(string token)
+        {
+            var hash = SHA256.HashData(Encoding.UTF8.GetBytes(token));
+            return Convert.ToHexString(hash);
         }
     }
 }

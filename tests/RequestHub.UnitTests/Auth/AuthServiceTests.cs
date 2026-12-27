@@ -195,5 +195,8 @@ public class AuthServiceTests
     private sealed class FakeTokenService : ITokenService
     {
         public string CreateAccessToken(User user, IReadOnlyCollection<string> roles) => "fake-token";
+        public RefreshTokenData CreateRefreshToken(DateTime now) => new("fake-refresh", "hash:fake-refresh", now.AddDays(7));
+
+        public string HashToken(string token) => "hash:" + token;
     }
 }

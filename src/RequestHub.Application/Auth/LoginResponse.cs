@@ -1,8 +1,4 @@
-﻿using RequestHub.Domain.Entities;
-using System;
-using System.Collections.Generic;
-using System.Text;
-
+﻿
 namespace RequestHub.Application.Auth
 {
     public class LoginResponse
@@ -12,5 +8,6 @@ namespace RequestHub.Application.Auth
         public string Email { get; set; } = string.Empty;
         public List<string> Roles { get; set; } = new List<string>();
         public string AccessToken { get; set; } = string.Empty;
+        public string RefreshToken { get; set; } = string.Empty;
     }
 }

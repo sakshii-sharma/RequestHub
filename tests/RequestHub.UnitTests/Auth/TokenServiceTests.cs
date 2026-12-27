@@ -18,7 +18,8 @@ public class TokenServiceTests
         Issuer = "test-issuer",
         Audience = "test-audience",
         SecretKey = key,
-        AccessTokenMinutes = 15
+        AccessTokenMinutes = 15,
+        RefreshTokenDays = 7
     };
 
     private static TokenService CreateService(JwtSettings settings) =>
@@ -70,7 +71,7 @@ public class TokenServiceTests
     {
         var settings = Settings(key: "too-short");
 
-        Assert.Throws<InvalidOperationException>(() => CreateService(settings));
+        Assert.Throws<ArgumentException>(() => CreateService(settings));
     }
 
     private static Task<TokenValidationResult> ValidateAsync(string token, string key) =>
